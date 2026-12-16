@@ -149,6 +149,15 @@ All routes are under `/api/v1`. Interactive docs at `/docs`.
 | `GET` | `/projects/{id}/context` | Preview injected context |
 | `GET`/`POST` | `/projects/{id}/tasks` | List / create |
 | `PATCH`/`DELETE` | `/projects/{id}/tasks/{taskId}` | Update / delete |
+| `GET`/`POST` | `/sandbox/run` | Execute code in an isolated container (opt-in) |
+| `GET` | `/sandbox/runs` | Execution history for the current user |
+| `GET` | `/billing/plans` | Plan catalogue (public) |
+| `GET` | `/billing/subscription` | Plan, limits and this month's usage |
+| `POST` | `/billing/checkout` | Start a hosted checkout |
+| `POST` | `/billing/cancel`, `/billing/reactivate` | Cancel at period end / undo |
+| `GET` | `/billing/invoices` | Billing history |
+| `POST` | `/billing/webhook` | Provider webhook, signature verified |
+| `POST` | `/billing/admin/activate` | Manual activation (admin) |
 | `GET` | `/usage` | Token usage for a window |
 | `GET` | `/healthz`, `/readyz` | Liveness, readiness |
 

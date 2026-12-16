@@ -6,12 +6,13 @@ import { projectsApi } from "../../api/projects";
 import Sidebar from "../../components/layout/Sidebar";
 import TopBar from "../../components/layout/TopBar";
 import ContextPanel from "../../components/projects/ContextPanel";
+import RunPanel from "../../components/projects/RunPanel";
 import FilesPanel from "../../components/projects/FilesPanel";
 import TasksPanel from "../../components/projects/TasksPanel";
 import Alert from "../../components/ui/Alert";
 import type { Project, ProjectFile, ProjectTask } from "../../types/api";
 
-const TABS = ["Files", "Tasks", "Context"] as const;
+const TABS = ["Files", "Tasks", "Context", "Run"] as const;
 type Tab = (typeof TABS)[number];
 
 export default function ProjectDetailPage() {
@@ -129,6 +130,9 @@ export default function ProjectDetailPage() {
           )}
           {projectId && tab === "Context" && (
             <ContextPanel projectId={projectId} onError={setError} />
+          )}
+          {projectId && tab === "Run" && (
+            <RunPanel projectId={projectId} onError={setError} />
           )}
         </main>
       </div>

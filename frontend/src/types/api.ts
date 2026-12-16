@@ -122,3 +122,81 @@ export interface ContextPreview {
   files: { path: string; language: string; content: string }[];
   total_chars: number;
 }
+
+/* --- Billing ------------------------------------------------------------ */
+
+export type PlanTier = "free" | "pro" | "business";
+
+export interface Plan {
+  tier: PlanTier;
+  name: string;
+  description: string;
+  price_cents: number;
+  currency: string;
+  interval: "month" | "year";
+  monthly_tokens: number;
+  monthly_requests: number;
+  monthly_executions: number;
+  max_projects: number;
+  max_context_files: number;
+  features: string[];
+}
+
+export interface Subscription {
+  plan: PlanTier;
+  status: "active" | "trialing" | "past_due" | "canceled" | "incomplete";
+  provider: string;
+  current_period_start: string | null;
+  current_period_end: string | null;
+  cancel_at_period_end: boolean;
+  canceled_at: string | null;
+}
+
+export interface UsageLimits {
+  tokens_used: number;
+  tokens_limit: number;
+  tokens_remaining: number;
+  requests_used: number;
+  requests_limit: number;
+  requests_remaining: number;
+  executions_used: number;
+  executions_limit: number;
+  executions_remaining: number;
+  period_start: string;
+  quota_exhausted: boolean;
+}
+
+export interface Entitlements {
+  plan: Plan;
+  subscription: Subscription;
+  usage: UsageLimits;
+}
+
+export interface Invoice {
+  id: string;
+  provider: string;
+  amount_cents: number;
+  currency: string;
+  status: string;
+  plan: PlanTier | null;
+  hosted_invoice_url: string | null;
+  paid_at: string | null;
+  created_at: string;
+}
+
+/* --- Sandbox ------------------------------------------------------------ */
+
+export type ExecutionStatus = "queued" | "running" | "passed" | "failed" | "timeout" | "error";
+
+export interface ExecutionRun {
+  id: string;
+  language: string;
+  status: ExecutionStatus;
+  exit_code: number | null;
+  stdout: string;
+  stderr: string;
+  duration_ms: number;
+  output_truncated: boolean;
+  project_id: string | null;
+  created_at: string;
+}

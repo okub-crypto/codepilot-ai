@@ -4,6 +4,7 @@ const NAV_ITEMS = [
   { to: "/dashboard", label: "Dashboard", icon: "▦" },
   { to: "/projects", label: "Projects", icon: "🗂" },
   { to: "/ai", label: "AI Assistant", icon: "✦" },
+  { to: "/billing", label: "Billing", icon: "◈" },
 ];
 
 export default function Sidebar() {

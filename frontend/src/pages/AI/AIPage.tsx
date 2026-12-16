@@ -122,6 +122,8 @@ export default function AIPage() {
     if (lastUser) void chat.send(lastUser.content, { regenerate: true });
   }
 
+  const lastUserMessage = [...chat.messages].reverse().find((m) => m.role === "user");
+
   const hasMessages = chat.messages.length > 0 || chat.streamingText.length > 0;
   const activeConversation = conversations.find((item) => item.id === activeId);
 
@@ -179,8 +181,16 @@ export default function AIPage() {
                 </div>
               )}
               {chat.error && (
-                <div className="mb-4">
+                <div className="mb-4 space-y-2">
                   <Alert variant="error">{chat.error}</Alert>
+                  {lastUserMessage && !chat.pending && (
+                    <Button
+                      variant="secondary"
+                      onClick={() => void chat.send(lastUserMessage.content)}
+                    >
+                      Retry
+                    </Button>
+                  )}
                 </div>
               )}
 

@@ -111,3 +111,42 @@ These are deliberate, documented limitations rather than oversights.
 - [ ] Log aggregation; `LOG_JSON=true` for structured logs.
 - [ ] Alerts on 5xx rate, auth failures and provider errors.
 - [ ] Dependency audits reviewed (`npm audit`, `pip-audit`).
+
+
+## Code execution sandbox
+
+Code execution is off by default. `docker-compose.sandbox.yml` turns it on by
+mounting the Docker socket into the API container, which gives that container
+control of the host daemon. Treat that as a deliberate privilege escalation and
+only enable it on a host you would give root-equivalent access to.
+
+Each run is a fresh container configured entirely server-side:
+
+| Control | Value |
+| --- | --- |
+| Network | `none` |
+| User | uid/gid 65534 (nobody), no login shell |
+| Capabilities | all dropped |
+| Privilege escalation | `no-new-privileges` |
+| Root filesystem | read-only |
+| Working directory | tmpfs, sized by `SANDBOX_DISK_MB` |
+| Memory | `SANDBOX_MEMORY_MB`, swap disabled |
+| CPU | `SANDBOX_CPU_LIMIT` |
+| Processes | `SANDBOX_PIDS_LIMIT` |
+| Wall clock | `SANDBOX_TIMEOUT_SECONDS`, then killed |
+| Output | truncated at `SANDBOX_MAX_OUTPUT_BYTES` |
+
+Code is delivered as a base64 tar in an environment variable and unpacked by a
+fixed bootstrap script. No user input is ever interpolated into a shell command,
+so a filename cannot become a command. The container is removed with `force`
+after every run, including on timeout, so no state survives.
+
+`backend/tests/test_sandbox_docker.py` asserts each of these boundaries against
+real containers. Those tests need a Docker daemon and are marked `sandbox`.
+
+## Billing webhooks
+
+The webhook endpoint is unauthenticated by necessity and authenticates by
+signature instead. Verification is constant-time, rejects timestamps outside a
+300-second window, and deduplicates on `(provider, event_id)` so a retried
+delivery cannot double-apply a plan change. See `docs/BILLING.md`.

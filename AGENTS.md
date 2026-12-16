@@ -43,3 +43,19 @@ migrations against real PostgreSQL.
   checks in the service layer.
 - Cross-user access returns 404, never 403, so ids cannot be probed.
 - The LLM provider is the only network boundary and the only test double.
+
+## Gotchas added in later phases
+
+- `backend/pytest.ini` registers a `sandbox` marker. Tests marked `sandbox`
+  start real containers and need the Docker daemon; the CI job and local runs
+  without docker access should use `pytest -m "not sandbox"`.
+- The sandbox tests may need `sg docker -c "..."` if the current user is not in
+  the `docker` group.
+- Billing is disabled unless `BILLING_PROVIDER=stripe`. Tests use
+  `set_provider_override()` rather than patching settings.
+- Plan limits live in `app/services/billing/plans.py`. Tighten them in a test
+  with `monkeypatch.setitem(plans.PLANS, PlanTier.FREE, replace(plan, ...))`.
+- Frontend routes are lazy-loaded; a new page must be registered in
+  `src/App.tsx` inside the `Suspense` boundary.
+- Effects that fetch must wrap the call in an async IIFE. The React Compiler
+  lint rule (`react-hooks/set-state-in-effect`) rejects `void load()` directly.

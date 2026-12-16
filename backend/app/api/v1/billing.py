@@ -43,8 +43,13 @@ def _plan_out(plan) -> PlanOut:
     )
 
 
-@router.get("/plans", response_model=list[PlanOut], summary="Available plans")
-async def list_plans(user: CurrentUser) -> list[PlanOut]:
+@router.get(
+    "/plans",
+    response_model=list[PlanOut],
+    summary="Available plans (public)",
+    description="Static pricing information; no account required.",
+)
+async def list_plans() -> list[PlanOut]:
     return [_plan_out(plan) for plan in plan_catalogue()]
 
 
