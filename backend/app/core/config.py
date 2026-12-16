@@ -104,13 +104,23 @@ class Settings(BaseSettings):
     MAX_CONTEXT_TOKENS: int = 8_000  # project file context injected per request
     MAX_INDEXED_FILES: int = 500
 
-    # --- Sandbox (Phase 4) ----------------------------------------------
+    # --- Sandbox ---------------------------------------------------------
+    # Disabled by default: enabling it gives the API permission to talk to the
+    # Docker daemon, which is a privileged capability. See docs/SECURITY.md.
     SANDBOX_ENABLED: bool = False
-    SANDBOX_IMAGE: str = "python:3.12-slim"
+    SANDBOX_DOCKER_SOCKET: str = "/var/run/docker.sock"
+    SANDBOX_IMAGE_PYTHON: str = "python:3.12-slim"
+    SANDBOX_IMAGE_BASH: str = "debian:12-slim"
     SANDBOX_TIMEOUT_SECONDS: int = 10
     SANDBOX_MEMORY_MB: int = 256
     SANDBOX_CPU_LIMIT: float = 1.0
+    SANDBOX_DISK_MB: int = 32
+    SANDBOX_PIDS_LIMIT: int = 128
     SANDBOX_MAX_OUTPUT_BYTES: int = 64_000
+    SANDBOX_MAX_FILES: int = 16
+    SANDBOX_MAX_FILE_BYTES: int = 65_536
+    SANDBOX_MAX_PAYLOAD_BYTES: int = 262_144
+    SANDBOX_RUNS_PER_MINUTE: int = 10
 
     # --- Email -----------------------------------------------------------
     EMAIL_BACKEND: Literal["console", "smtp"] = "console"
