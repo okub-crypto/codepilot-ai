@@ -283,6 +283,12 @@ class DockerSandboxRunner:
             # Callers distinguish "the run exceeded its budget" from "the daemon
             # is down", so timeouts must not be flattened into SandboxError.
             raise
+        except (PermissionError, FileNotFoundError) as exc:
+            raise SandboxError(
+                "The Docker socket is not usable by the API process. "
+                "Check that the socket is mounted and that the container user "
+                "is in its group."
+            ) from exc
         except httpx.HTTPError as exc:
             raise SandboxError("The execution sandbox is unreachable.") from exc
 

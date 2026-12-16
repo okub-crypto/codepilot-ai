@@ -16,3 +16,9 @@ services:
       SANDBOX_MEMORY_MB: ${SANDBOX_MEMORY_MB:-256}
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
+    # The socket is root:<docker-gid> 0660 and the API runs as an unprivileged
+    # user, so the process must join that group to open it. The GID differs per
+    # host: find it with `stat -c '%g' /var/run/docker.sock` and export
+    # SANDBOX_DOCKER_GID before starting the stack.
+    group_add:
+      - "${SANDBOX_DOCKER_GID:-995}"
