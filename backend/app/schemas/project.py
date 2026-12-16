@@ -7,7 +7,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.models.enums import ProjectStatus
+from app.models.enums import ProjectStatus, TaskPriority, TaskStatus
 
 
 class ProjectCreate(BaseModel):
@@ -76,3 +76,32 @@ class ContextPreview(BaseModel):
     query: str
     files: list[dict[str, str]]
     total_chars: int
+
+
+class TaskCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    description: str = Field(default="", max_length=10_000)
+    status: TaskStatus = TaskStatus.TODO
+    priority: TaskPriority = TaskPriority.MEDIUM
+
+
+class TaskUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    description: str | None = Field(default=None, max_length=10_000)
+    status: TaskStatus | None = None
+    priority: TaskPriority | None = None
+    position: int | None = Field(default=None, ge=0)
+
+
+class TaskOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    project_id: uuid.UUID
+    title: str
+    description: str
+    status: str
+    priority: str
+    position: int
+    created_at: datetime
+    updated_at: datetime

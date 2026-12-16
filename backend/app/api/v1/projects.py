@@ -17,6 +17,9 @@ from app.schemas.project import (
     ProjectFileOut,
     ProjectOut,
     ProjectUpdate,
+    TaskCreate,
+    TaskOut,
+    TaskUpdate,
 )
 from app.services.diff import apply_unified_diff, summarise_diff
 from app.services.files import (
@@ -251,3 +254,71 @@ async def preview_context(
         files=files,
         total_chars=sum(len(item["content"]) for item in files),
     )
+
+
+# --- tasks ----------------------------------------------------------------
+@router.get(
+    "/{project_id}/tasks", response_model=list[TaskOut], summary="List project tasks"
+)
+async def list_tasks(
+    project_id: uuid.UUID, user: CurrentUser, db: DbSession
+) -> list[TaskOut]:
+    tasks = await ProjectService(db).list_tasks(user, project_id)
+    return [TaskOut.model_validate(task) for task in tasks]
+
+
+@router.post(
+    "/{project_id}/tasks",
+    response_model=TaskOut,
+    status_code=status.HTTP_201_CREATED,
+    summary="Add a task",
+)
+async def create_task(
+    project_id: uuid.UUID, payload: TaskCreate, user: VerifiedUser, db: DbSession
+) -> TaskOut:
+    task = await ProjectService(db).create_task(
+        user,
+        project_id,
+        title=payload.title,
+        description=payload.description,
+        status=payload.status,
+        priority=payload.priority,
+    )
+    return TaskOut.model_validate(task)
+
+
+@router.patch(
+    "/{project_id}/tasks/{task_id}", response_model=TaskOut, summary="Update a task"
+)
+async def update_task(
+    project_id: uuid.UUID,
+    task_id: uuid.UUID,
+    payload: TaskUpdate,
+    user: CurrentUser,
+    db: DbSession,
+) -> TaskOut:
+    service = ProjectService(db)
+    task = await service.get_task_owned(user, project_id, task_id)
+    updated = await service.update_task(
+        task,
+        title=payload.title.strip() if payload.title else None,
+        description=payload.description,
+        status=payload.status,
+        priority=payload.priority,
+        position=payload.position,
+    )
+    return TaskOut.model_validate(updated)
+
+
+@router.delete(
+    "/{project_id}/tasks/{task_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    response_model=None,
+    summary="Delete a task",
+)
+async def delete_task(
+    project_id: uuid.UUID, task_id: uuid.UUID, user: CurrentUser, db: DbSession
+) -> None:
+    service = ProjectService(db)
+    task = await service.get_task_owned(user, project_id, task_id)
+    await service.delete_task(task)

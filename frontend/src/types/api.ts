@@ -72,3 +72,53 @@ export interface UsageSummary {
   completion_tokens: number;
   requests: number;
 }
+
+export type ProjectStatus = "planning" | "active" | "archived";
+export type TaskStatus = "todo" | "in_progress" | "done";
+export type TaskPriority = "low" | "medium" | "high";
+
+export interface Project {
+  id: string;
+  name: string;
+  description: string;
+  language: string;
+  status: ProjectStatus;
+  repository_url: string | null;
+  created_at: string;
+  updated_at: string;
+  file_count: number;
+  task_count: number;
+}
+
+export interface ProjectFile {
+  id: string;
+  filename: string;
+  relative_path: string;
+  content_type: string;
+  size_bytes: number;
+  sha256: string;
+  truncated: boolean;
+  created_at: string;
+}
+
+export interface ProjectFileDetail extends ProjectFile {
+  content: string;
+}
+
+export interface ProjectTask {
+  id: string;
+  project_id: string;
+  title: string;
+  description: string;
+  status: TaskStatus;
+  priority: TaskPriority;
+  position: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ContextPreview {
+  query: string;
+  files: { path: string; language: string; content: string }[];
+  total_chars: number;
+}

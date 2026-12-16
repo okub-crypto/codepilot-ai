@@ -8,6 +8,7 @@ import ForgotPasswordPage from "./pages/ForgotPassword/ForgotPasswordPage";
 import HomePage from "./pages/Home/HomePage";
 import LoginPage from "./pages/Login/LoginPage";
 import NotFoundPage from "./pages/NotFound/NotFoundPage";
+import ProjectDetailPage from "./pages/Projects/ProjectDetailPage";
 import ProjectsPage from "./pages/Projects/ProjectsPage";
 import RegisterPage from "./pages/Register/RegisterPage";
 import ResetPasswordPage from "./pages/ResetPassword/ResetPasswordPage";
@@ -29,6 +30,7 @@ function App() {
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/projects" element={<ProjectsPage />} />
+          <Route path="/projects/:projectId" element={<ProjectDetailPage />} />
           <Route path="/ai" element={<AIPage />} />
         </Route>
 
