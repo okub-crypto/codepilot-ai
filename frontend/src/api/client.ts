@@ -26,7 +26,7 @@ type RetriableConfig = InternalAxiosRequestConfig & { _retried?: boolean };
 // A single in-flight refresh shared by every concurrent 401.
 let refreshPromise: Promise<string | null> | null = null;
 
-async function refreshAccessToken(): Promise<string | null> {
+export async function refreshAccessToken(): Promise<string | null> {
   const refreshToken = tokenStore.getRefresh();
   if (!refreshToken) return null;
 
