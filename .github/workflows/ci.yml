@@ -120,6 +120,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # auth.docker.io will not mint an anonymous token for this runner's shared
+      # IP, which fails the job before any image is built: setup-buildx cannot
+      # pull moby/buildkit, and every FROM line would fail the same way. Pointing
+      # the daemon at Google's Docker Hub pull-through cache removes the
+      # dependency without changing a single Dockerfile.
+      - name: Route Docker Hub pulls through a registry mirror
+        run: |
+          sudo mkdir -p /etc/docker
+          echo '{"registry-mirrors":["https://mirror.gcr.io"]}' | sudo tee /etc/docker/daemon.json >/dev/null
+          sudo systemctl restart docker
+          for _ in $(seq 1 30); do
+            if docker info >/dev/null 2>&1; then break; fi
+            sleep 2
+          done
+          docker info --format 'mirrors={{json .RegistryConfig.Mirrors}}'
+
       - uses: docker/setup-buildx-action@v3
 
       - name: Build backend image

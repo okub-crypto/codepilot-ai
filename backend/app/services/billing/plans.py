@@ -50,7 +50,7 @@ PLANS: dict[PlanTier, Plan] = {
             "50k AI tokens per month",
             "3 projects",
             "20 sandbox runs per month",
-            "All task modes (explain, generate, debug, refactor, test)",
+            "All eight task modes, from chat to review",
         ),
     ),
     PlanTier.PRO: Plan(

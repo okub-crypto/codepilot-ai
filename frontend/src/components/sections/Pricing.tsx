@@ -38,7 +38,7 @@ function Pricing() {
         <div className="text-center">
           <h2 className="text-4xl font-bold text-white">Simple, transparent pricing</h2>
           <p className="mt-4 text-lg text-gray-400">
-            Every plan includes all five task modes, streaming replies and repository context.
+            Every plan includes all eight task modes, streaming replies and repository context.
           </p>
         </div>
 

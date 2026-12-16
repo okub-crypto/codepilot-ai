@@ -1,7 +1,8 @@
 const CAPABILITIES = [
   {
-    title: "Five task modes",
-    detail: "Explain, generate, debug, refactor and write tests — each with its own prompt.",
+    title: "Eight task modes",
+    detail:
+      "Chat, explain, generate, debug, refactor, document, tests and review — each with its own prompt.",
   },
   {
     title: "Repository context",

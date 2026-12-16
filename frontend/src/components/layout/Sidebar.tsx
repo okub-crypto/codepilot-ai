@@ -1,11 +1,6 @@
 import { NavLink } from "react-router-dom";
 
-const NAV_ITEMS = [
-  { to: "/dashboard", label: "Dashboard", icon: "▦" },
-  { to: "/projects", label: "Projects", icon: "🗂" },
-  { to: "/ai", label: "AI Assistant", icon: "✦" },
-  { to: "/billing", label: "Billing", icon: "◈" },
-];
+import { NAV_ITEMS } from "./navItems";
 
 export default function Sidebar() {
   return (

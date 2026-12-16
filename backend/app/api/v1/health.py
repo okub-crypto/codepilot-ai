@@ -5,6 +5,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Response, status
 
 from app.core.config import get_settings
+from app.services.billing.provider import get_payment_provider
 
 router = APIRouter(tags=["system"])
 
@@ -62,6 +63,7 @@ async def meta() -> dict[str, object]:
         "features": {
             "streaming": True,
             "sandbox": settings.SANDBOX_ENABLED,
-            "billing": settings.BILLING_ENABLED,
+            # Whether checkout can actually complete, not just whether a flag is set.
+            "billing": get_payment_provider().is_configured(),
         },
     }

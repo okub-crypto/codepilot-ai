@@ -9,6 +9,7 @@ import TopBar from "../../components/layout/TopBar";
 import MessageBubble from "../../components/MessageBubble";
 import Alert from "../../components/ui/Alert";
 import Button from "../../components/ui/Button";
+import { useAiAvailability } from "../../hooks/useAiAvailability";
 import { useConversationChat } from "../../hooks/useConversationChat";
 import type { AssistTask, Conversation } from "../../types/api";
 
@@ -21,6 +22,7 @@ export default function AIPage() {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const chat = useConversationChat(activeId);
+  const ai = useAiAvailability();
 
   const loadConversations = useCallback(async (term: string) => {
     setListLoading(true);
@@ -162,11 +164,32 @@ export default function AIPage() {
                 )}
               </div>
 
-              {!chat.pending && chat.messages.some((m) => m.role === "assistant") && (
-                <Button variant="ghost" onClick={handleRegenerate}>
-                  Regenerate
-                </Button>
-              )}
+              <div className="flex items-center gap-2">
+                {/* The conversation list is hidden below lg, so small screens
+                    need a picker of their own. */}
+                <select
+                  aria-label="Conversation"
+                  className="max-w-[10rem] truncate rounded-lg border border-slate-700 bg-slate-800 px-2 py-1 text-xs text-slate-200 lg:hidden"
+                  value={activeId ?? ""}
+                  onChange={(event) => {
+                    if (event.target.value === "__new__") void handleCreate();
+                    else setActiveId(event.target.value);
+                  }}
+                >
+                  {conversations.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.title}
+                    </option>
+                  ))}
+                  <option value="__new__">+ New chat</option>
+                </select>
+
+                {!chat.pending && chat.messages.some((m) => m.role === "assistant") && (
+                  <Button variant="ghost" onClick={handleRegenerate}>
+                    Regenerate
+                  </Button>
+                )}
+              </div>
             </div>
 
             <div
@@ -180,6 +203,17 @@ export default function AIPage() {
                   <Alert variant="error">{listError}</Alert>
                 </div>
               )}
+              {ai.configured === false && (
+                <div className="mb-4">
+                  <Alert variant="warning">
+                    No AI provider is configured on this deployment, so replies cannot be
+                    generated. Set{" "}
+                    {ai.provider ? `${ai.provider.toUpperCase()}_API_KEY` : "an API key"} for the
+                    backend and reload this page. History, projects and the sandbox keep working.
+                  </Alert>
+                </div>
+              )}
+
               {chat.error && (
                 <div className="mb-4 space-y-2">
                   <Alert variant="error">{chat.error}</Alert>

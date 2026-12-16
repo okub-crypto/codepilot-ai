@@ -143,16 +143,6 @@ class Settings(BaseSettings):
     SMTP_PASSWORD: SecretStr | None = None
     SMTP_FROM: str = "no-reply@codepilot.local"
 
-    # --- Billing (Phase 6) ----------------------------------------------
-    BILLING_ENABLED: bool = False
-    PAYMENT_PROVIDER: Literal["none", "paystack", "flutterwave"] = "none"
-    PAYSTACK_SECRET_KEY: SecretStr | None = None
-    PAYSTACK_PUBLIC_KEY: str | None = None
-    PAYSTACK_WEBHOOK_SECRET: SecretStr | None = None
-    FLUTTERWAVE_SECRET_KEY: SecretStr | None = None
-    FLUTTERWAVE_WEBHOOK_HASH: SecretStr | None = None
-    BILLING_CURRENCY: str = "KES"
-
     # --- Observability ---------------------------------------------------
     LOG_LEVEL: str = "INFO"
     LOG_JSON: bool = True

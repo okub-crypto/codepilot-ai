@@ -3,12 +3,12 @@ function FAQ() {
     {
       question: "What is CodePilot AI?",
       answer:
-        "CodePilot AI is an AI-powered platform that helps developers plan, build, document, and deploy software faster.",
+        "CodePilot AI is an AI coding assistant: it answers questions about your code, proposes changes as reviewable diffs, and runs the result in a sandbox.",
     },
     {
       question: "Is CodePilot AI free?",
       answer:
-        "Yes. A free plan is available, with Pro and Enterprise plans offering advanced features.",
+        "Yes. The Free plan includes 50k tokens and 20 sandbox runs per month. Pro and Business raise those limits and add more projects.",
     },
     {
       question: "Who created CodePilot AI?",
@@ -18,7 +18,7 @@ function FAQ() {
     {
       question: "Which technologies are supported?",
       answer:
-        "React, TypeScript, FastAPI, Python, PostgreSQL, Docker, GitHub and many more.",
+        "Uploads accept Python, TypeScript, JavaScript, Go, Rust, Java, C/C++, SQL, shell and the common config and markup formats. The sandbox runs Python and shell.",
     },
   ];
 
