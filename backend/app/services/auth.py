@@ -121,7 +121,9 @@ class AuthService:
             user=UserOut.model_validate(user),
         )
 
-    async def rotate_refresh_token(self, raw_token: str, *, user_agent: str | None = None) -> TokenPair:
+    async def rotate_refresh_token(
+        self, raw_token: str, *, user_agent: str | None = None
+    ) -> TokenPair:
         payload = decode_token(raw_token, expected_type="refresh")
         user_id = user_id_from_payload(payload)
         jti = payload.get("jti")
@@ -279,7 +281,9 @@ class AuthService:
         await self.db.refresh(user)
         return user
 
-    async def change_password(self, user: User, *, current_password: str, new_password: str) -> None:
+    async def change_password(
+        self, user: User, *, current_password: str, new_password: str
+    ) -> None:
         if not verify_password(current_password, user.hashed_password):
             raise BadRequestError("Your current password is incorrect.")
         user.hashed_password = hash_password(new_password)

@@ -83,9 +83,14 @@ def create_app() -> FastAPI:
     app.include_router(api_router, prefix=settings.API_V1_PREFIX)
 
     # Infrastructure probes are also exposed unprefixed for load balancers.
-    from app.api.v1.health import liveness
+    from app.api.v1.health import liveness, readiness
 
-    app.add_api_route("/healthz", liveness, methods=["GET"], tags=["system"], include_in_schema=False)
+    app.add_api_route(
+        "/healthz", liveness, methods=["GET"], tags=["system"], include_in_schema=False
+    )
+    app.add_api_route(
+        "/readyz", readiness, methods=["GET"], tags=["system"], include_in_schema=False
+    )
 
     @app.get("/", include_in_schema=False)
     async def root() -> dict[str, str]:

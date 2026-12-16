@@ -284,9 +284,7 @@ async def _persist_partial(
         return str(message.id)
 
 
-async def drop_trailing_assistant_messages(
-    db: AsyncSession, conversation: Conversation
-) -> int:
+async def drop_trailing_assistant_messages(db: AsyncSession, conversation: Conversation) -> int:
     """Remove trailing assistant messages so a regenerate has something to redo."""
     rows = await ConversationService(db).messages(conversation)
     removed = 0

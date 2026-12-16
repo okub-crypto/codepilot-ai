@@ -147,7 +147,10 @@ def register_exception_handlers(app: FastAPI) -> None:
             )
         else:
             logger.info(
-                "client_error code=%s status=%s path=%s", exc.code, exc.status_code, request.url.path
+                "client_error code=%s status=%s path=%s",
+                exc.code,
+                exc.status_code,
+                request.url.path,
             )
         headers: dict[str, str] = {}
         if exc.status_code == 429 and isinstance(exc.details, dict):
@@ -163,12 +166,18 @@ def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(RequestValidationError)
     async def _validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
         errors = [
-            {"loc": list(err.get("loc", [])), "msg": err.get("msg", ""), "type": err.get("type", "")}
+            {
+                "loc": list(err.get("loc", [])),
+                "msg": err.get("msg", ""),
+                "type": err.get("type", ""),
+            }
             for err in exc.errors()
         ]
         return JSONResponse(
             status_code=422,
-            content=_envelope(request, "validation_error", "The request failed validation.", errors),
+            content=_envelope(
+                request, "validation_error", "The request failed validation.", errors
+            ),
         )
 
     @app.exception_handler(StarletteHTTPException)

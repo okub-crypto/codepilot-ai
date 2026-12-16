@@ -24,12 +24,8 @@ from app.services.auth import AuthService
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
-_GENERIC_RESET_MESSAGE = (
-    "If an account exists for that address, a reset link has been sent."
-)
-_GENERIC_VERIFY_MESSAGE = (
-    "If that address needs verification, a new link has been sent."
-)
+_GENERIC_RESET_MESSAGE = "If an account exists for that address, a reset link has been sent."
+_GENERIC_VERIFY_MESSAGE = "If that address needs verification, a new link has been sent."
 
 
 async def _limit_auth(request: Request, scope: str) -> None:
@@ -96,7 +92,9 @@ async def change_password(
 
 
 @router.post("/verify-email", response_model=MessageResponse, summary="Confirm an email address")
-async def verify_email(payload: VerifyEmailRequest, request: Request, db: DbSession) -> MessageResponse:
+async def verify_email(
+    payload: VerifyEmailRequest, request: Request, db: DbSession
+) -> MessageResponse:
     await _limit_auth(request, "auth:verify-email")
     await AuthService(db).verify_email(payload.token)
     return MessageResponse(message="Your email address is verified.")

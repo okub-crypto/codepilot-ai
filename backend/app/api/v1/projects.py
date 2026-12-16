@@ -66,9 +66,7 @@ async def list_projects(
     status_code=status.HTTP_201_CREATED,
     summary="Create a project",
 )
-async def create_project(
-    payload: ProjectCreate, user: VerifiedUser, db: DbSession
-) -> ProjectOut:
+async def create_project(payload: ProjectCreate, user: VerifiedUser, db: DbSession) -> ProjectOut:
     project = await ProjectService(db).create(
         user,
         name=payload.name,
@@ -106,8 +104,10 @@ async def update_project(
 
 
 @router.delete(
-    "/{project_id}", status_code=status.HTTP_204_NO_CONTENT,
-    response_model=None, summary="Delete a project"
+    "/{project_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    response_model=None,
+    summary="Delete a project",
 )
 async def delete_project(project_id: uuid.UUID, user: CurrentUser, db: DbSession) -> None:
     service = ProjectService(db)
@@ -257,12 +257,8 @@ async def preview_context(
 
 
 # --- tasks ----------------------------------------------------------------
-@router.get(
-    "/{project_id}/tasks", response_model=list[TaskOut], summary="List project tasks"
-)
-async def list_tasks(
-    project_id: uuid.UUID, user: CurrentUser, db: DbSession
-) -> list[TaskOut]:
+@router.get("/{project_id}/tasks", response_model=list[TaskOut], summary="List project tasks")
+async def list_tasks(project_id: uuid.UUID, user: CurrentUser, db: DbSession) -> list[TaskOut]:
     tasks = await ProjectService(db).list_tasks(user, project_id)
     return [TaskOut.model_validate(task) for task in tasks]
 
@@ -287,9 +283,7 @@ async def create_task(
     return TaskOut.model_validate(task)
 
 
-@router.patch(
-    "/{project_id}/tasks/{task_id}", response_model=TaskOut, summary="Update a task"
-)
+@router.patch("/{project_id}/tasks/{task_id}", response_model=TaskOut, summary="Update a task")
 async def update_task(
     project_id: uuid.UUID,
     task_id: uuid.UUID,

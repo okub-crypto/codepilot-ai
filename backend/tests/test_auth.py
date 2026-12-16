@@ -107,9 +107,7 @@ def test_login_unknown_email_is_indistinguishable(client):
     unknown_user = login(client, email=unique_email(), password="Wrong-Password-123")
 
     assert wrong_password.status_code == unknown_user.status_code == 401
-    assert (
-        wrong_password.json()["error"]["message"] == unknown_user.json()["error"]["message"]
-    )
+    assert wrong_password.json()["error"]["message"] == unknown_user.json()["error"]["message"]
 
 
 async def test_login_updates_last_login(client, db_session):
@@ -159,19 +157,33 @@ def test_refresh_reuse_revokes_the_whole_session_family(client, auth):
     new_refresh = rotated.json()["refresh_token"]
 
     # Replay the old token -> triggers reuse detection.
-    assert client.post("/api/v1/auth/refresh", json={"refresh_token": auth["refresh"]}).status_code == 401
+    assert (
+        client.post("/api/v1/auth/refresh", json={"refresh_token": auth["refresh"]}).status_code
+        == 401
+    )
 
     # The token issued by the rotation is now revoked too.
-    assert client.post("/api/v1/auth/refresh", json={"refresh_token": new_refresh}).status_code == 401
+    assert (
+        client.post("/api/v1/auth/refresh", json={"refresh_token": new_refresh}).status_code == 401
+    )
 
 
 def test_logout_revokes_refresh_token(client, auth):
-    assert client.post("/api/v1/auth/logout", json={"refresh_token": auth["refresh"]}).status_code == 200
-    assert client.post("/api/v1/auth/refresh", json={"refresh_token": auth["refresh"]}).status_code == 401
+    assert (
+        client.post("/api/v1/auth/logout", json={"refresh_token": auth["refresh"]}).status_code
+        == 200
+    )
+    assert (
+        client.post("/api/v1/auth/refresh", json={"refresh_token": auth["refresh"]}).status_code
+        == 401
+    )
 
 
 def test_logout_is_idempotent_for_garbage_tokens(client):
-    assert client.post("/api/v1/auth/logout", json={"refresh_token": "garbage-token"}).status_code == 200
+    assert (
+        client.post("/api/v1/auth/logout", json={"refresh_token": "garbage-token"}).status_code
+        == 200
+    )
 
 
 def test_access_token_cannot_be_used_as_refresh(client, auth):
@@ -191,9 +203,7 @@ def test_tampered_token_rejected(client, auth):
 
 
 def test_expired_access_token_rejected(client, auth):
-    short, _ = create_access_token(
-        uuid.UUID(auth["user"]["id"]), expires_in=timedelta(seconds=-1)
-    )
+    short, _ = create_access_token(uuid.UUID(auth["user"]["id"]), expires_in=timedelta(seconds=-1))
     response = client.get("/api/v1/auth/me", headers=auth_header(short))
     assert response.status_code == 401
     assert response.json()["error"]["code"] == "unauthorized"
@@ -243,9 +253,7 @@ async def test_verification_token_stored_hashed(client, email_sender, db_session
 
 def test_resend_verification_is_silent_for_unknown_email(client, email_sender):
     before = len(email_sender.messages)
-    response = client.post(
-        "/api/v1/auth/resend-verification", json={"email": unique_email()}
-    )
+    response = client.post("/api/v1/auth/resend-verification", json={"email": unique_email()})
     assert response.status_code == 200
     assert len(email_sender.messages) == before
 
@@ -287,7 +295,10 @@ def test_password_reset_revokes_existing_sessions(client, email_sender, auth):
     )
 
     # The session issued before the reset must no longer work.
-    assert client.post("/api/v1/auth/refresh", json={"refresh_token": auth["refresh"]}).status_code == 401
+    assert (
+        client.post("/api/v1/auth/refresh", json={"refresh_token": auth["refresh"]}).status_code
+        == 401
+    )
 
 
 def test_reset_token_is_single_use(client, email_sender):
@@ -351,4 +362,7 @@ def test_change_password_revokes_other_sessions(client, auth):
         json={"current_password": auth["password"], "new_password": "Changed-Pass-6644"},
         headers=auth_header(auth["access"]),
     )
-    assert client.post("/api/v1/auth/refresh", json={"refresh_token": auth["refresh"]}).status_code == 401
+    assert (
+        client.post("/api/v1/auth/refresh", json={"refresh_token": auth["refresh"]}).status_code
+        == 401
+    )

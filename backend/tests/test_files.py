@@ -46,7 +46,9 @@ def test_upload_rejects_disallowed_extension(client, auth, settings, tmp_path, m
     monkeypatch.setattr(settings, "UPLOAD_DIR", tmp_path)
     project_id = _project(client, auth)
 
-    response = _upload(client, auth, project_id, "payload.exe", b"MZ\x90\x00", "application/octet-stream")
+    response = _upload(
+        client, auth, project_id, "payload.exe", b"MZ\x90\x00", "application/octet-stream"
+    )
     assert response.status_code == 415
     assert response.json()["error"]["code"] == "unsupported_media_type"
 

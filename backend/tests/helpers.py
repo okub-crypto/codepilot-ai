@@ -18,7 +18,13 @@ def auth_header(token: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
 
-def register(client, *, email: str | None = None, password: str = VALID_PASSWORD, full_name: str = "Test User"):
+def register(
+    client,
+    *,
+    email: str | None = None,
+    password: str = VALID_PASSWORD,
+    full_name: str = "Test User",
+):
     return client.post(
         "/api/v1/auth/register",
         json={"email": email or unique_email(), "password": password, "full_name": full_name},

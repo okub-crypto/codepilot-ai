@@ -56,13 +56,20 @@ class ConversationService:
         if search:
             pattern = f"%{search.strip()}%"
             stmt = stmt.where(
-                or_(Conversation.title.ilike(pattern), Conversation.id.in_(
-                    select(Message.conversation_id).where(Message.content.ilike(pattern))
-                ))
+                or_(
+                    Conversation.title.ilike(pattern),
+                    Conversation.id.in_(
+                        select(Message.conversation_id).where(Message.content.ilike(pattern))
+                    ),
+                )
             )
-        stmt = stmt.order_by(
-            func.coalesce(Conversation.last_message_at, Conversation.created_at).desc()
-        ).limit(min(limit, 100)).offset(offset)
+        stmt = (
+            stmt.order_by(
+                func.coalesce(Conversation.last_message_at, Conversation.created_at).desc()
+            )
+            .limit(min(limit, 100))
+            .offset(offset)
+        )
         return list((await self.db.execute(stmt)).scalars().all())
 
     async def create(

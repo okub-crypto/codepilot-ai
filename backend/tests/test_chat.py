@@ -73,8 +73,12 @@ def test_rate_limit_returns_429_with_retry_after(client, auth, fake_provider, se
     settings.RATE_LIMIT_CHAT_PER_MINUTE = 2
     headers = auth_header(auth["access"])
     try:
-        assert client.post("/api/v1/chat", json={"message": "1"}, headers=headers).status_code == 200
-        assert client.post("/api/v1/chat", json={"message": "2"}, headers=headers).status_code == 200
+        assert (
+            client.post("/api/v1/chat", json={"message": "1"}, headers=headers).status_code == 200
+        )
+        assert (
+            client.post("/api/v1/chat", json={"message": "2"}, headers=headers).status_code == 200
+        )
         response = client.post("/api/v1/chat", json={"message": "3"}, headers=headers)
         assert response.status_code == 429
         assert response.json()["error"]["code"] == "rate_limited"

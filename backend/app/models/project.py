@@ -32,9 +32,7 @@ class Project(Base, TimestampMixin):
     last_opened_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
 
     owner: Mapped[User] = relationship(back_populates="projects")  # noqa: F821
-    tasks: Mapped[list[Task]] = relationship(
-        back_populates="project", cascade="all, delete-orphan"
-    )
+    tasks: Mapped[list[Task]] = relationship(back_populates="project", cascade="all, delete-orphan")
     conversations: Mapped[list[Conversation]] = relationship(  # noqa: F821
         back_populates="project"
     )
@@ -48,7 +46,10 @@ class Task(Base, TimestampMixin):
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     project_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True
+        Uuid(as_uuid=True),
+        ForeignKey("projects.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
     title: Mapped[str] = mapped_column(String(200), nullable=False)
     description: Mapped[str] = mapped_column(Text, default="", nullable=False)
@@ -56,7 +57,9 @@ class Task(Base, TimestampMixin):
         SAEnum(TaskStatus, native_enum=False, length=16), default=TaskStatus.TODO, nullable=False
     )
     priority: Mapped[TaskPriority] = mapped_column(
-        SAEnum(TaskPriority, native_enum=False, length=16), default=TaskPriority.MEDIUM, nullable=False
+        SAEnum(TaskPriority, native_enum=False, length=16),
+        default=TaskPriority.MEDIUM,
+        nullable=False,
     )
     position: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
@@ -70,7 +73,10 @@ class ProjectFile(Base, TimestampMixin):
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     project_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True
+        Uuid(as_uuid=True),
+        ForeignKey("projects.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
     uploaded_by_id: Mapped[uuid.UUID] = mapped_column(
         Uuid(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False

@@ -85,9 +85,7 @@ def rank_files(query: str, documents: list[tuple[str, str, str]]) -> list[Retrie
             denominator = frequency + k1 * (1 - b + b * length / avg_length)
             score += idf * (frequency * (k1 + 1)) / denominator
         if score > 0:
-            results.append(
-                RetrievedFile(path=path, language=language, content=text, score=score)
-            )
+            results.append(RetrievedFile(path=path, language=language, content=text, score=score))
 
     results.sort(key=lambda item: item.score, reverse=True)
     return results
@@ -131,8 +129,6 @@ async def retrieve_project_context(
         cost = max(1, len(content) // 4)
         if used + cost > budget and selected:
             break
-        selected.append(
-            {"path": item.path, "language": item.language, "content": content}
-        )
+        selected.append({"path": item.path, "language": item.language, "content": content})
         used += cost
     return selected

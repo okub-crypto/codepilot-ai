@@ -100,16 +100,12 @@ def apply_unified_diff(original: str, diff_text: str) -> str:
 
             if marker == " ":
                 if cursor >= len(original_lines) or original_lines[cursor] != content:
-                    raise BadRequestError(
-                        "The patch does not match the current file contents."
-                    )
+                    raise BadRequestError("The patch does not match the current file contents.")
                 result.append(content)
                 cursor += 1
             elif marker == "-":
                 if cursor >= len(original_lines) or original_lines[cursor] != content:
-                    raise BadRequestError(
-                        "The patch does not match the current file contents."
-                    )
+                    raise BadRequestError("The patch does not match the current file contents.")
                 cursor += 1
             elif marker == "+":
                 result.append(content)

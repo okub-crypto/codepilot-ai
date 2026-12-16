@@ -67,7 +67,9 @@ def _encode(claims: dict[str, Any]) -> str:
     )
 
 
-def create_access_token(user_id: uuid.UUID, *, expires_in: timedelta | None = None) -> tuple[str, datetime]:
+def create_access_token(
+    user_id: uuid.UUID, *, expires_in: timedelta | None = None
+) -> tuple[str, datetime]:
     settings = get_settings()
     expires_at = _now() + (expires_in or timedelta(minutes=settings.ACCESS_TOKEN_TTL_MINUTES))
     issued_at = _now()

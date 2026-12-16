@@ -37,11 +37,7 @@ class ProjectService:
             stmt = stmt.where(Project.name.ilike(f"%{search.strip()}%"))
         if status:
             stmt = stmt.where(Project.status == status)
-        stmt = (
-            stmt.order_by(Project.updated_at.desc())
-            .limit(min(limit, 100))
-            .offset(offset)
-        )
+        stmt = stmt.order_by(Project.updated_at.desc()).limit(min(limit, 100)).offset(offset)
         return list((await self.db.execute(stmt)).scalars().all())
 
     async def create(
@@ -130,9 +126,7 @@ class ProjectService:
         )
         return list((await self.db.execute(stmt)).scalars().all())
 
-    async def get_task_owned(
-        self, user: User, project_id: uuid.UUID, task_id: uuid.UUID
-    ) -> Task:
+    async def get_task_owned(self, user: User, project_id: uuid.UUID, task_id: uuid.UUID) -> Task:
         await self.get_owned(user, project_id)
         task = await self.db.get(Task, task_id)
         if task is None or task.project_id != project_id:

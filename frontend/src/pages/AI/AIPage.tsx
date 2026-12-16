@@ -110,11 +110,11 @@ export default function AIPage() {
     }
   }
 
-  function handleSend(content: string, task: AssistTask) {
-    void chat.send(content, { task }).then(() => {
-      // Refresh titles, since the first message names the conversation.
-      void loadConversations(search);
-    });
+  async function handleSend(content: string, task: AssistTask): Promise<boolean> {
+    const delivered = await chat.send(content, { task });
+    // Refresh titles, since the first message names the conversation.
+    void loadConversations(search);
+    return delivered;
   }
 
   function handleRegenerate() {

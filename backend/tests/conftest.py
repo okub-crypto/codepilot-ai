@@ -17,6 +17,9 @@ os.environ["SECRET_KEY"] = secrets.token_urlsafe(48)
 os.environ["LOG_JSON"] = "false"
 os.environ["LOG_LEVEL"] = "WARNING"
 os.environ["RATE_LIMIT_ENABLED"] = "true"
+# Most tests focus on behaviour other than the verification gate; the gate
+# itself is covered explicitly in test_verification_gate.py.
+os.environ["REQUIRE_EMAIL_VERIFICATION"] = "false"
 os.environ.pop("GROQ_API_KEY", None)
 
 from collections.abc import AsyncIterator, Iterator  # noqa: E402

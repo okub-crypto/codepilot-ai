@@ -1,0 +1,75 @@
+# Local, self-contained stack: PostgreSQL + API + static frontend.
+#
+#   cp .env.example .env      # then set SECRET_KEY and GROQ_API_KEY
+#   docker compose up --build
+#
+# The frontend is served on http://localhost:8080 and proxies /api to the
+# backend, so the browser only ever talks to one origin (no CORS in the path).
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-codepilot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-codepilot}
+      POSTGRES_DB: ${POSTGRES_DB:-codepilot}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-codepilot} -d ${POSTGRES_DB:-codepilot}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    environment:
+      # development is the local default; set ENV=production for a real
+      # deployment, which also turns on strict configuration validation.
+      ENV: ${ENV:-development}
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env - see .env.example}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-codepilot}:${POSTGRES_PASSWORD:-codepilot}@db:5432/${POSTGRES_DB:-codepilot}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
+      TRUSTED_HOSTS: ${TRUSTED_HOSTS:-*}
+      LLM_PROVIDER: ${LLM_PROVIDER:-groq}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      LLM_DEFAULT_MODEL: ${LLM_DEFAULT_MODEL:-llama-3.3-70b-versatile}
+      LLM_ALLOWED_MODELS: ${LLM_ALLOWED_MODELS:-llama-3.3-70b-versatile,llama-3.1-8b-instant}
+      EMAIL_BACKEND: ${EMAIL_BACKEND:-console}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-no-reply@codepilot.local}
+      LOG_JSON: ${LOG_JSON:-true}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      RATE_LIMIT_ENABLED: "true"
+      # Unverified accounts cannot create projects, upload or chat.
+      REQUIRE_EMAIL_VERIFICATION: ${REQUIRE_EMAIL_VERIFICATION:-true}
+      UPLOAD_DIR: /data/uploads
+    volumes:
+      - uploads:/data/uploads
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  uploads:

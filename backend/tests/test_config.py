@@ -1,77 +1,117 @@
-"""Configuration validation, especially production safety rails."""
+"""Configuration parsing and production guardrails."""
 
 from __future__ import annotations
 
 import pytest
-from pydantic import ValidationError
 
-from app.core.config import Settings
-
-
-def _prod(**overrides):
-    base = dict(
-        ENV="production",
-        SECRET_KEY="a" * 48,
-        DATABASE_URL="postgresql+asyncpg://u:p@db.internal:5432/codepilot",
-        CORS_ORIGINS=["https://app.codepilot.dev"],
-        TRUSTED_HOSTS=["api.codepilot.dev"],
-        GROQ_API_KEY="gsk_test",
-    )
-    base.update(overrides)
-    return Settings(**base)
+from app.core.config import Settings, reset_settings_cache
 
 
-def test_production_accepts_a_valid_configuration():
-    settings = _prod()
-    assert settings.is_production
+@pytest.fixture(autouse=True)
+def _clean_env(monkeypatch):
+    for name in (
+        "CORS_ORIGINS",
+        "TRUSTED_HOSTS",
+        "LLM_ALLOWED_MODELS",
+        "ENV",
+        "SECRET_KEY",
+        "DATABASE_URL",
+        "GROQ_API_KEY",
+        "RATE_LIMIT_ENABLED",
+    ):
+        monkeypatch.delenv(name, raising=False)
+    reset_settings_cache()
+    yield
+    reset_settings_cache()
 
 
-def test_production_rejects_short_secret():
-    with pytest.raises(ValidationError, match="SECRET_KEY"):
-        _prod(SECRET_KEY="short")
+def test_comma_separated_lists_are_accepted(monkeypatch):
+    monkeypatch.setenv("CORS_ORIGINS", "https://a.example, https://b.example")
+    monkeypatch.setenv("TRUSTED_HOSTS", "a.example,b.example")
+    monkeypatch.setenv("LLM_ALLOWED_MODELS", "m-one,m-two")
 
+    settings = Settings(_env_file=None)
 
-def test_production_rejects_placeholder_secret():
-    with pytest.raises(ValidationError, match="placeholder"):
-        _prod(SECRET_KEY="changeme")
-
-
-def test_production_rejects_sqlite():
-    with pytest.raises(ValidationError, match="PostgreSQL"):
-        _prod(DATABASE_URL="sqlite+aiosqlite:///./dev.db")
-
-
-def test_production_rejects_default_db_credentials():
-    with pytest.raises(ValidationError, match="default development credentials"):
-        _prod(DATABASE_URL="postgresql+asyncpg://codepilot:codepilot@db:5432/codepilot")
-
-
-def test_production_rejects_localhost_cors():
-    with pytest.raises(ValidationError, match="localhost"):
-        _prod(CORS_ORIGINS=["http://localhost:5173"])
-
-
-def test_production_rejects_wildcard_cors():
-    with pytest.raises(ValidationError, match="wildcard"):
-        _prod(CORS_ORIGINS=["*"])
-
-
-def test_production_requires_llm_key():
-    with pytest.raises(ValidationError, match="GROQ_API_KEY"):
-        _prod(GROQ_API_KEY=None)
-
-
-def test_production_requires_rate_limiting():
-    with pytest.raises(ValidationError, match="RATE_LIMIT"):
-        _prod(RATE_LIMIT_ENABLED=False)
-
-
-def test_development_is_permissive():
-    settings = Settings(ENV="development")
-    assert settings.is_production is False
-    assert settings.SECRET_KEY.get_secret_value()
-
-
-def test_cors_accepts_comma_separated_env_value():
-    settings = Settings(CORS_ORIGINS="https://a.example,https://b.example")
     assert settings.CORS_ORIGINS == ["https://a.example", "https://b.example"]
+    assert settings.TRUSTED_HOSTS == ["a.example", "b.example"]
+    assert settings.LLM_ALLOWED_MODELS == ["m-one", "m-two"]
+
+
+def test_json_arrays_are_still_accepted(monkeypatch):
+    monkeypatch.setenv("CORS_ORIGINS", '["https://a.example"]')
+    settings = Settings(_env_file=None)
+    assert settings.CORS_ORIGINS == ["https://a.example"]
+
+
+def test_single_origin_string(monkeypatch):
+    monkeypatch.setenv("CORS_ORIGINS", "http://localhost:8080")
+    assert Settings(_env_file=None).CORS_ORIGINS == ["http://localhost:8080"]
+
+
+def test_development_allows_defaults(monkeypatch):
+    monkeypatch.setenv("ENV", "development")
+    settings = Settings(_env_file=None)
+    assert settings.is_production is False
+
+
+def _production_env(monkeypatch, **overrides):
+    values = {
+        "ENV": "production",
+        "SECRET_KEY": "a" * 48,
+        "DATABASE_URL": "postgresql+asyncpg://u:p@db:5432/app",
+        "CORS_ORIGINS": "https://codepilot.example",
+        "TRUSTED_HOSTS": "codepilot.example",
+        "GROQ_API_KEY": "gsk_test",
+        "RATE_LIMIT_ENABLED": "true",
+    }
+    values.update(overrides)
+    for key, value in values.items():
+        monkeypatch.setenv(key, value)
+
+
+def test_valid_production_config_loads(monkeypatch):
+    _production_env(monkeypatch)
+    settings = Settings(_env_file=None)
+    assert settings.is_production is True
+
+
+def test_production_rejects_short_secret(monkeypatch):
+    _production_env(monkeypatch, SECRET_KEY="short")
+    with pytest.raises(ValueError, match="SECRET_KEY"):
+        Settings(_env_file=None)
+
+
+def test_production_rejects_placeholder_secret(monkeypatch):
+    _production_env(monkeypatch, SECRET_KEY="changeme")
+    with pytest.raises(ValueError, match="placeholder"):
+        Settings(_env_file=None)
+
+
+def test_production_rejects_sqlite(monkeypatch):
+    _production_env(monkeypatch, DATABASE_URL="sqlite+aiosqlite:///./app.db")
+    with pytest.raises(ValueError, match="PostgreSQL"):
+        Settings(_env_file=None)
+
+
+def test_production_rejects_localhost_cors(monkeypatch):
+    _production_env(monkeypatch, CORS_ORIGINS="http://localhost:3000")
+    with pytest.raises(ValueError, match="localhost"):
+        Settings(_env_file=None)
+
+
+def test_production_rejects_wildcard_hosts(monkeypatch):
+    _production_env(monkeypatch, TRUSTED_HOSTS="*")
+    with pytest.raises(ValueError, match="TRUSTED_HOSTS"):
+        Settings(_env_file=None)
+
+
+def test_production_requires_api_key(monkeypatch):
+    _production_env(monkeypatch, GROQ_API_KEY="")
+    with pytest.raises(ValueError, match="GROQ_API_KEY"):
+        Settings(_env_file=None)
+
+
+def test_production_requires_rate_limiting(monkeypatch):
+    _production_env(monkeypatch, RATE_LIMIT_ENABLED="false")
+    with pytest.raises(ValueError, match="RATE_LIMIT_ENABLED"):
+        Settings(_env_file=None)

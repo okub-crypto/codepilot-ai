@@ -8,6 +8,7 @@ instead of running with insecure defaults.
 
 from __future__ import annotations
 
+import json
 import secrets
 from functools import lru_cache
 from pathlib import Path
@@ -31,6 +32,10 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore",
         case_sensitive=True,
+        # List settings accept comma-separated strings (CORS_ORIGINS=a,b).
+        # Without this, pydantic-settings tries to JSON-decode them first and
+        # raises before the CSV validator ever runs.
+        enable_decoding=False,
     )
 
     # --- Application -----------------------------------------------------
@@ -53,7 +58,9 @@ class Settings(BaseSettings):
     PASSWORD_RESET_TTL_MINUTES: int = 60
     PASSWORD_MIN_LENGTH: int = 10
     # When true, AI endpoints require a verified email address.
-    REQUIRE_EMAIL_VERIFICATION: bool = False
+    # Secure default: an unverified account must not spend provider tokens.
+    # Local flows read the verification link from the console email backend.
+    REQUIRE_EMAIL_VERIFICATION: bool = True
 
     # --- Database --------------------------------------------------------
     DATABASE_URL: str = "postgresql+asyncpg://codepilot:codepilot@localhost:5432/codepilot"
@@ -132,8 +139,16 @@ class Settings(BaseSettings):
     @classmethod
     def _split_csv(cls, value: Any) -> Any:
         """Accept both JSON arrays and comma-separated strings from the environment."""
-        if isinstance(value, str) and not value.strip().startswith("["):
-            return [item.strip() for item in value.split(",") if item.strip()]
+        if isinstance(value, str):
+            text = value.strip()
+            # JSON arrays are still accepted for compatibility with tooling
+            # that emits them; decoding is disabled globally (see model_config).
+            if text.startswith("["):
+                try:
+                    return json.loads(text)
+                except ValueError:
+                    pass
+            return [item.strip() for item in text.split(",") if item.strip()]
         return value
 
     @model_validator(mode="after")

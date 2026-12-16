@@ -111,9 +111,7 @@ async def update_conversation(
     response_model=None,
     summary="Delete a conversation",
 )
-async def delete_conversation(
-    conversation_id: uuid.UUID, user: CurrentUser, db: DbSession
-) -> None:
+async def delete_conversation(conversation_id: uuid.UUID, user: CurrentUser, db: DbSession) -> None:
     service = ConversationService(db)
     conversation = await service.get_owned(user, conversation_id)
     await service.delete(conversation)
@@ -231,9 +229,7 @@ async def stream_message(
     if payload.regenerate:
         await drop_trailing_assistant_messages(db, conversation)
 
-    await service.append_message(
-        conversation, role=MessageRole.USER, content=payload.content
-    )
+    await service.append_message(conversation, role=MessageRole.USER, content=payload.content)
 
     prepared = await prepare_turn(
         db,

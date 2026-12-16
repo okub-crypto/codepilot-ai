@@ -37,9 +37,7 @@ def parse_sse(text: str) -> list[tuple[str, dict]]:
 
 
 def _conversation(client, auth) -> str:
-    response = client.post(
-        "/api/v1/conversations", json={}, headers=auth_header(auth["access"])
-    )
+    response = client.post("/api/v1/conversations", json={}, headers=auth_header(auth["access"]))
     assert response.status_code == 201
     return response.json()["id"]
 

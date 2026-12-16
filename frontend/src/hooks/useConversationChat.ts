@@ -16,7 +16,8 @@ export interface ConversationChatState {
   loading: boolean;
   error: string | null;
   contextFiles: string[];
-  send: (content: string, options?: SendOptions) => Promise<void>;
+  /** Resolves true when a reply was produced, false when it failed. */
+  send: (content: string, options?: SendOptions) => Promise<boolean>;
   cancel: () => void;
   reload: () => Promise<void>;
 }
@@ -102,9 +103,9 @@ export function useConversationChat(conversationId: string | null): Conversation
   }, []);
 
   const send = useCallback(
-    async (content: string, options: SendOptions = {}) => {
+    async (content: string, options: SendOptions = {}): Promise<boolean> => {
       const trimmed = content.trim();
-      if (!conversationId || !trimmed || pending) return;
+      if (!conversationId || !trimmed || pending) return false;
 
       setError(null);
       setPending(true);
@@ -127,6 +128,7 @@ export function useConversationChat(conversationId: string | null): Conversation
       abortRef.current = controller;
 
       let accumulated = "";
+      let failed = false;
       try {
         for await (const event of streamMessage(
           conversationId,
@@ -139,11 +141,13 @@ export function useConversationChat(conversationId: string | null): Conversation
           } else if (event.type === "meta") {
             setContextFiles(event.contextFiles);
           } else if (event.type === "error") {
+            failed = true;
             setError(event.message);
           }
         }
       } catch (caught) {
         if (!controller.signal.aborted) {
+          failed = true;
           setError(normalizeError(caught).message);
         }
       } finally {
@@ -155,6 +159,7 @@ export function useConversationChat(conversationId: string | null): Conversation
           await reload();
         }
       }
+      return !failed;
     },
     [conversationId, pending, reload],
   );

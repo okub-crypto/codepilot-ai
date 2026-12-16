@@ -23,7 +23,10 @@ from app.core.config import get_settings
 
 _engine: AsyncEngine | None = None
 _session_factory: async_sessionmaker[AsyncSession] | None = None
-_lock = threading.Lock()
+# Reentrant: get_session_factory() may build the engine while holding it.
+# A plain Lock deadlocked the first database request in a fresh process,
+# because the factory took the lock and then re-entered get_engine().
+_lock = threading.RLock()
 
 
 def _build_engine() -> AsyncEngine:
@@ -58,10 +61,12 @@ def get_engine() -> AsyncEngine:
 def get_session_factory() -> async_sessionmaker[AsyncSession]:
     global _session_factory
     if _session_factory is None:
+        # Build the engine before taking the lock so the two never nest.
+        engine = get_engine()
         with _lock:
             if _session_factory is None:
                 _session_factory = async_sessionmaker(
-                    bind=get_engine(),
+                    bind=engine,
                     class_=AsyncSession,
                     expire_on_commit=False,
                     autoflush=False,

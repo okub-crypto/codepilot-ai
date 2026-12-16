@@ -112,9 +112,7 @@ def test_regenerate_replaces_the_last_reply(client, auth, fake_provider):
     )
     assert response.status_code == 200
 
-    detail = client.get(
-        f"/api/v1/conversations/{conversation['id']}", headers=headers
-    ).json()
+    detail = client.get(f"/api/v1/conversations/{conversation['id']}", headers=headers).json()
     assistant_messages = [m for m in detail["messages"] if m["role"] == "assistant"]
     assert len(assistant_messages) == 1
 
@@ -151,9 +149,7 @@ def test_delete_conversation_removes_messages(client, auth, fake_provider):
     )
 
     assert (
-        client.delete(
-            f"/api/v1/conversations/{conversation['id']}", headers=headers
-        ).status_code
+        client.delete(f"/api/v1/conversations/{conversation['id']}", headers=headers).status_code
         == 204
     )
     assert (

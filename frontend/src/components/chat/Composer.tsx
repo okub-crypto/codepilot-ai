@@ -17,7 +17,8 @@ const TASKS: { value: AssistTask; label: string }[] = [
 const MAX_CHARS = 32_000;
 
 type Props = {
-  onSend: (content: string, task: AssistTask) => void;
+  /** Resolves false when the reply failed, so the draft can be restored. */
+  onSend: (content: string, task: AssistTask) => Promise<boolean>;
   onCancel: () => void;
   pending: boolean;
   disabled?: boolean;
@@ -30,11 +31,17 @@ export default function Composer({ onSend, onCancel, pending, disabled }: Props)
 
   const canSend = value.trim().length > 0 && !pending && !disabled;
 
-  function submit() {
+  async function submit() {
     if (!canSend) return;
-    onSend(value, task);
+    const submitted = value;
     setValue("");
     textareaRef.current?.focus();
+
+    const delivered = await onSend(submitted, task);
+    if (!delivered) {
+      // Keep the user's words: a failed turn should not cost them the prompt.
+      setValue((current) => current || submitted);
+    }
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
@@ -95,7 +102,7 @@ export default function Composer({ onSend, onCancel, pending, disabled }: Props)
             Stop
           </Button>
         ) : (
-          <Button onClick={submit} disabled={!canSend}>
+          <Button onClick={() => void submit()} disabled={!canSend}>
             Send
           </Button>
         )}
