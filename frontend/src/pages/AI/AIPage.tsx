@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import api from "../../api/api";
+import client from "../../api/client";
 import Sidebar from "../../components/Sidebar";
 import MessageBubble from "../../components/MessageBubble";
 import { useChat } from "../../hooks/useChat";
@@ -56,7 +56,7 @@ function AIPage() {
     setLoading(true);
 
     try {
-      const res = await api.post("/chat", {
+      const res = await client.post("/api/v1/chat", {
         message: userMessage,
       });
 

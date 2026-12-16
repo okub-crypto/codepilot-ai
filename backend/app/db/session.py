@@ -32,10 +32,11 @@ def _build_engine() -> AsyncEngine:
     kwargs: dict = {"echo": settings.DB_ECHO, "future": True}
 
     if url.startswith("sqlite"):
-        # In-memory SQLite needs a shared connection or every session sees an
-        # empty database.
         kwargs["connect_args"] = {"check_same_thread": False}
-        kwargs["poolclass"] = StaticPool
+        if ":memory:" in url:
+            # An in-memory database only survives while its single connection
+            # is open, so every session must share that one connection.
+            kwargs["poolclass"] = StaticPool
     else:
         kwargs["pool_size"] = settings.DB_POOL_SIZE
         kwargs["max_overflow"] = settings.DB_MAX_OVERFLOW

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Request
 
-from app.api.deps import rate_limit
+from app.api.deps import VerifiedUser, rate_limit
 from app.core.config import get_settings
 from app.core.errors import BadRequestError
 from app.schemas.chat import ChatRequest, ChatResponse, UsageOut
@@ -19,7 +19,9 @@ router = APIRouter(prefix="/chat", tags=["chat"])
 
 
 @router.post("", response_model=ChatResponse, summary="Send a prompt to the AI assistant")
-async def chat(payload: ChatRequest, request: Request) -> ChatResponse:
+async def chat(
+    payload: ChatRequest, request: Request, user: VerifiedUser
+) -> ChatResponse:
     settings = get_settings()
     await rate_limit(request, scope="chat", limit=settings.RATE_LIMIT_CHAT_PER_MINUTE)
 

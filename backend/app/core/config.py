@@ -52,6 +52,8 @@ class Settings(BaseSettings):
     EMAIL_VERIFICATION_TTL_HOURS: int = 48
     PASSWORD_RESET_TTL_MINUTES: int = 60
     PASSWORD_MIN_LENGTH: int = 10
+    # When true, AI endpoints require a verified email address.
+    REQUIRE_EMAIL_VERIFICATION: bool = False
 
     # --- Database --------------------------------------------------------
     DATABASE_URL: str = "postgresql+asyncpg://codepilot:codepilot@localhost:5432/codepilot"
