@@ -16,7 +16,13 @@ jobs:
 
     services:
       postgres:
-        image: postgres:16-alpine
+        # Google's mirror of the Docker Official Image. Pulling from
+        # docker.io anonymously fails intermittently on shared runners because
+        # auth.docker.io refuses to mint a token (rate limiting by IP), which
+        # surfaces as "Initialize containers" failing before any test runs.
+        # The mirror serves the same image; revert to postgres:16-alpine if you
+        # authenticate to Docker Hub instead.
+        image: mirror.gcr.io/library/postgres:16-alpine
         env:
           POSTGRES_USER: codepilot
           POSTGRES_PASSWORD: codepilot
