@@ -21,6 +21,7 @@ from app.schemas.conversation import (
     SendMessageRequest,
     UsageOut2,
 )
+from app.services.billing import service as billing
 from app.services.chat import (
     complete_turn,
     drop_trailing_assistant_messages,
@@ -158,6 +159,7 @@ async def send_message(
 ) -> ChatReply:
     settings = get_settings()
     await rate_limit(request, scope="chat", limit=settings.RATE_LIMIT_CHAT_PER_MINUTE)
+    await billing.enforce_quota(db, user, "chat")
 
     provider = get_provider()
     service = ConversationService(db)
@@ -219,6 +221,7 @@ async def stream_message(
     """
     settings = get_settings()
     await rate_limit(request, scope="chat", limit=settings.RATE_LIMIT_CHAT_PER_MINUTE)
+    await billing.enforce_quota(db, user, "chat")
 
     provider = get_provider()
     service = ConversationService(db)

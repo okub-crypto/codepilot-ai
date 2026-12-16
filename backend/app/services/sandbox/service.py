@@ -13,6 +13,7 @@ from app.models.enums import ExecutionStatus, UsageKind
 from app.models.execution import ExecutionRun
 from app.models.usage import UsageRecord
 from app.models.user import User
+from app.services.billing import service as billing
 from app.services.sandbox.docker_runner import DockerSandboxRunner, SandboxRunner
 from app.services.sandbox.types import LANGUAGE_COMMANDS, SandboxRequest, validate_files
 
@@ -60,6 +61,7 @@ async def execute(
 ) -> ExecutionRun:
     _require_enabled()
     settings = get_settings()
+    await billing.enforce_quota(db, user, "execution")
 
     if language not in LANGUAGE_COMMANDS:
         raise SandboxError(f"Language {language!r} is not supported.")

@@ -1,11 +1,16 @@
 """Importing this package registers every mapper on `Base.metadata`."""
 
+from app.models.billing import BillingEvent, Invoice, Subscription
 from app.models.conversation import Conversation, Message
 from app.models.enums import (
+    BillingEventStatus,
+    BillingInterval,
     ExecutionStatus,
+    InvoiceStatus,
     MessageRole,
     PlanTier,
     ProjectStatus,
+    SubscriptionStatus,
     TaskPriority,
     TaskStatus,
     UsageKind,
@@ -18,9 +23,14 @@ from app.models.usage import UsageRecord
 from app.models.user import RefreshToken, User, VerificationToken
 
 __all__ = [
+    "BillingEvent",
+    "BillingEventStatus",
+    "BillingInterval",
     "Conversation",
     "ExecutionRun",
     "ExecutionStatus",
+    "Invoice",
+    "InvoiceStatus",
     "Message",
     "MessageRole",
     "PlanTier",
@@ -28,6 +38,8 @@ __all__ = [
     "ProjectFile",
     "ProjectStatus",
     "RefreshToken",
+    "Subscription",
+    "SubscriptionStatus",
     "Task",
     "TaskPriority",
     "TaskStatus",

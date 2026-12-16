@@ -12,6 +12,7 @@ from app.api.deps import DbSession, VerifiedUser, rate_limit
 from app.core.config import get_settings
 from app.models.enums import UsageKind
 from app.schemas.chat import ChatRequest, ChatResponse, UsageOut
+from app.services.billing import service as billing
 from app.services.chat import validate_model
 from app.services.llm.base import ChatMessage
 from app.services.llm.prompts import AssistTask, build_system_prompt
@@ -27,6 +28,7 @@ async def chat(
 ) -> ChatResponse:
     settings = get_settings()
     await rate_limit(request, scope="chat", limit=settings.RATE_LIMIT_CHAT_PER_MINUTE)
+    await billing.enforce_quota(db, user, "chat")
 
     provider = get_provider()
     model = payload.model or settings.LLM_DEFAULT_MODEL

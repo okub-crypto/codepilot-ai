@@ -66,3 +66,30 @@ class ExecutionStatus(StrEnum):
     FAILED = "failed"
     TIMEOUT = "timeout"
     ERROR = "error"
+
+
+class SubscriptionStatus(StrEnum):
+    ACTIVE = "active"
+    TRIALING = "trialing"
+    PAST_DUE = "past_due"
+    CANCELED = "canceled"
+    INCOMPLETE = "incomplete"
+
+
+class BillingInterval(StrEnum):
+    MONTH = "month"
+    YEAR = "year"
+
+
+class InvoiceStatus(StrEnum):
+    PAID = "paid"
+    OPEN = "open"
+    VOID = "void"
+    UNCOLLECTIBLE = "uncollectible"
+
+
+class BillingEventStatus(StrEnum):
+    RECEIVED = "received"
+    PROCESSED = "processed"
+    IGNORED = "ignored"
+    FAILED = "failed"

@@ -21,6 +21,7 @@ from app.schemas.project import (
     TaskOut,
     TaskUpdate,
 )
+from app.services.billing import service as billing
 from app.services.diff import apply_unified_diff, summarise_diff
 from app.services.files import (
     delete_stored_file,
@@ -67,6 +68,7 @@ async def list_projects(
     summary="Create a project",
 )
 async def create_project(payload: ProjectCreate, user: VerifiedUser, db: DbSession) -> ProjectOut:
+    await billing.enforce_quota(db, user, "project")
     project = await ProjectService(db).create(
         user,
         name=payload.name,

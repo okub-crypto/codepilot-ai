@@ -122,6 +122,19 @@ class Settings(BaseSettings):
     SANDBOX_MAX_PAYLOAD_BYTES: int = 262_144
     SANDBOX_RUNS_PER_MINUTE: int = 10
 
+    # --- Billing ---------------------------------------------------------
+    # "disabled" keeps every paid tier unreachable; nothing is charged and the
+    # upgrade endpoint returns 503. See docs/BILLING.md before enabling.
+    BILLING_PROVIDER: Literal["disabled", "stripe", "manual"] = "disabled"
+    STRIPE_SECRET_KEY: SecretStr | None = None
+    STRIPE_WEBHOOK_SECRET: SecretStr | None = None
+    STRIPE_PRICE_PRO: str | None = None
+    STRIPE_PRICE_BUSINESS: str | None = None
+    BILLING_CURRENCY: str = "usd"
+    BILLING_SUCCESS_URL: str = "http://localhost:8080/billing?status=success"
+    BILLING_CANCEL_URL: str = "http://localhost:8080/billing?status=cancelled"
+    BILLING_WEBHOOK_TOLERANCE_SECONDS: int = 300
+
     # --- Email -----------------------------------------------------------
     EMAIL_BACKEND: Literal["console", "smtp"] = "console"
     SMTP_HOST: str | None = None
