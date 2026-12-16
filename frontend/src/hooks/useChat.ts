@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Conversation } from "../types/chat";
+import type { Conversation } from "../types/chat";
 
 export function useChat() {
   const [conversations, setConversations] = useState<Conversation[]>([
