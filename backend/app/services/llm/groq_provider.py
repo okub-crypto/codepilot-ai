@@ -84,6 +84,32 @@ class GroqProvider(LLMProvider):
             ),
         )
 
+    async def _create_stream(
+        self,
+        messages: list[ChatMessage],
+        *,
+        model: str,
+        temperature: float,
+        max_tokens: int,
+    ):
+        """Open a stream, requesting token usage when the provider supports it."""
+        kwargs = {
+            "model": model,
+            "messages": [m.as_dict() for m in messages],
+            "temperature": temperature,
+            "max_tokens": max_tokens,
+            "stream": True,
+        }
+        try:
+            return await self._client.chat.completions.create(
+                **kwargs, stream_options={"include_usage": True}
+            )
+        except groq.APIStatusError:
+            # Older/limited deployments reject stream_options; usage is then
+            # estimated by the caller.
+            logger.info("groq_stream_usage_unsupported, retrying without stream_options")
+            return await self._client.chat.completions.create(**kwargs)
+
     async def stream(
         self,
         messages: list[ChatMessage],
@@ -93,12 +119,8 @@ class GroqProvider(LLMProvider):
         max_tokens: int,
     ) -> AsyncIterator[StreamDelta]:
         try:
-            stream = await self._client.chat.completions.create(
-                model=model,
-                messages=[m.as_dict() for m in messages],
-                temperature=temperature,
-                max_tokens=max_tokens,
-                stream=True,
+            stream = await self._create_stream(
+                messages, model=model, temperature=temperature, max_tokens=max_tokens
             )
             async for chunk in stream:
                 if not chunk.choices:

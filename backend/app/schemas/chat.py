@@ -5,6 +5,7 @@ from __future__ import annotations
 from pydantic import BaseModel, Field, model_validator
 
 from app.core.config import get_settings
+from app.services.llm.prompts import AssistTask
 
 
 class ChatRequest(BaseModel):
@@ -16,6 +17,11 @@ class ChatRequest(BaseModel):
     model: str | None = Field(
         default=None,
         description="Override the default model. Must be in LLM_ALLOWED_MODELS.",
+    )
+    task: AssistTask = Field(
+        default=AssistTask.CHAT,
+        description="Shapes the system prompt: chat, explain, generate, debug, "
+        "refactor, document, tests or review.",
     )
 
     @model_validator(mode="after")

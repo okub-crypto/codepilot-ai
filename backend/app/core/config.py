@@ -93,6 +93,9 @@ class Settings(BaseSettings):
     MAX_MESSAGE_CHARS: int = 24_000
     MAX_UPLOAD_BYTES: int = 1_000_000
     MAX_ATTACHMENTS_PER_MESSAGE: int = 5
+    UPLOAD_DIR: Path = BACKEND_DIR / "uploads"
+    MAX_CONTEXT_TOKENS: int = 8_000  # project file context injected per request
+    MAX_INDEXED_FILES: int = 500
 
     # --- Sandbox (Phase 4) ----------------------------------------------
     SANDBOX_ENABLED: bool = False

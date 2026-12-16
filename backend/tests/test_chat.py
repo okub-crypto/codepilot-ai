@@ -30,7 +30,11 @@ def test_chat_returns_reply_and_usage(client, auth, fake_provider):
     assert body["reply"] == "Hello from the fake provider."
     assert body["usage"]["total_tokens"] == 30
     assert body["truncated"] is False
-    assert fake_provider.calls[0][0].content == "Explain decorators"
+    messages = fake_provider.calls[0]
+    assert messages[0].role == "system"
+    assert "CodePilot AI" in messages[0].content
+    assert messages[-1].role == "user"
+    assert messages[-1].content == "Explain decorators"
 
 
 def test_truncation_is_reported(client, auth, fake_provider):
