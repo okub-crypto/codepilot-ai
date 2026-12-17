@@ -41,6 +41,9 @@ services:
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       LLM_DEFAULT_MODEL: ${LLM_DEFAULT_MODEL:-llama-3.3-70b-versatile}
       LLM_ALLOWED_MODELS: ${LLM_ALLOWED_MODELS:-llama-3.3-70b-versatile,llama-3.1-8b-instant}
+      # Trim history to fit the provider's per-request token cap, not just the
+      # model's context window. Size it to your quota (see .env.example).
+      LLM_HISTORY_TOKEN_BUDGET: ${LLM_HISTORY_TOKEN_BUDGET:-24000}
       EMAIL_BACKEND: ${EMAIL_BACKEND:-console}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}

@@ -78,8 +78,15 @@ async def prepare_turn(
     system_prompt = build_system_prompt(task, project_context=project_context)
     reserved = estimate_tokens(system_prompt)
 
+    # History is trimmed to whichever is smaller: the model's context window
+    # or the configured history budget plus room for the reply. Providers can
+    # enforce a per-request cap (e.g. a tokens-per-minute quota) that is far
+    # below the context window, so the budget must be configurable.
     budget = ContextBudget(
-        max_tokens=settings.LLM_CONTEXT_WINDOW_TOKENS,
+        max_tokens=min(
+            settings.LLM_CONTEXT_WINDOW_TOKENS,
+            settings.LLM_HISTORY_TOKEN_BUDGET + settings.LLM_MAX_OUTPUT_TOKENS,
+        ),
         reserve_for_output=settings.LLM_MAX_OUTPUT_TOKENS,
     )
     fitted, truncated = fit_history(history, budget=budget, reserved_tokens=reserved)

@@ -75,6 +75,7 @@ missing `GROQ_API_KEY`, or disabled rate limiting.
 | `GROQ_API_KEY` | Provider key |
 | `LLM_DEFAULT_MODEL` | Default model id |
 | `LLM_ALLOWED_MODELS` | Model allowlist; requests outside it are rejected |
+| `LLM_HISTORY_TOKEN_BUDGET` | Conversation history cap per request; size it to your provider's TPM quota (3200 for Groq's 8k on-demand tier) |
 | `EMAIL_BACKEND` | `console` (logs links) or `smtp` |
 | `MAX_UPLOAD_BYTES` | Per-file upload cap (default 1 MB) |
 | `MAX_CONTEXT_TOKENS` | Context budget injected per request |

@@ -231,8 +231,22 @@ async def stream_message(
 
     if payload.regenerate:
         await drop_trailing_assistant_messages(db, conversation)
-
-    await service.append_message(conversation, role=MessageRole.USER, content=payload.content)
+        # The prompt being regenerated is already the last row; appending it
+        # again would show the question twice and waste the token budget.
+        rows = await service.messages(conversation)
+        already_stored = (
+            bool(rows)
+            and rows[-1].role == MessageRole.USER
+            and rows[-1].content == payload.content
+        )
+        if not already_stored:
+            await service.append_message(
+                conversation, role=MessageRole.USER, content=payload.content
+            )
+    else:
+        await service.append_message(
+            conversation, role=MessageRole.USER, content=payload.content
+        )
 
     prepared = await prepare_turn(
         db,

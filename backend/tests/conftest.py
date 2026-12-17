@@ -20,7 +20,9 @@ os.environ["RATE_LIMIT_ENABLED"] = "true"
 # Most tests focus on behaviour other than the verification gate; the gate
 # itself is covered explicitly in test_verification_gate.py.
 os.environ["REQUIRE_EMAIL_VERIFICATION"] = "false"
-os.environ.pop("GROQ_API_KEY", None)
+# An empty value outranks the .env file, which may hold a real key on a
+# developer machine; tests assert the "not configured" contract explicitly.
+os.environ["GROQ_API_KEY"] = ""
 
 from collections.abc import AsyncIterator, Iterator  # noqa: E402
 from dataclasses import dataclass, field  # noqa: E402

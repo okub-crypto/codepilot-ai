@@ -8,7 +8,7 @@ from collections.abc import AsyncIterator
 import groq
 from groq import AsyncGroq
 
-from app.core.errors import ProviderError, ProviderTimeoutError
+from app.core.errors import PayloadTooLargeError, ProviderError, ProviderTimeoutError
 from app.services.llm.base import ChatMessage, Completion, LLMProvider, StreamDelta, Usage
 
 logger = logging.getLogger(__name__)
@@ -64,7 +64,14 @@ class GroqProvider(LLMProvider):
         except groq.RateLimitError as exc:
             logger.warning("groq_rate_limited model=%s", model)
             raise ProviderError("The AI provider is rate limiting us. Try again shortly.") from exc
-        except groq.APIError as exc:
+        except groq.APIStatusError as exc:
+            if exc.status_code == 413:
+                # Per-request token cap (e.g. a tokens-per-minute quota) hit.
+                logger.warning("groq_request_too_large model=%s", model)
+                raise PayloadTooLargeError(
+                    "This conversation is too long for the current model limit. "
+                    "Start a new chat or shorten your message."
+                ) from exc
             logger.exception("groq_api_error model=%s", model)
             raise ProviderError() from exc
         except Exception as exc:  # network faults, DNS, TLS
@@ -109,6 +116,13 @@ class GroqProvider(LLMProvider):
             # estimated by the caller.
             logger.info("groq_stream_usage_unsupported, retrying without stream_options")
             return await self._client.chat.completions.create(**kwargs)
+        except TypeError as exc:
+            # SDKs that predate the parameter (groq 0.13.x) raise TypeError
+            # before any request is made, so it never reaches APIStatusError.
+            if "stream_options" not in str(exc):
+                raise
+            logger.info("groq_sdk_lacks_stream_options, retrying without it")
+            return await self._client.chat.completions.create(**kwargs)
 
     async def stream(
         self,
@@ -146,6 +160,15 @@ class GroqProvider(LLMProvider):
         except groq.AuthenticationError as exc:
             logger.error("groq_stream_auth_failed: check GROQ_API_KEY")
             raise ProviderError("The AI provider rejected our credentials.") from exc
+        except groq.APIStatusError as exc:
+            if exc.status_code == 413:
+                logger.warning("groq_stream_request_too_large model=%s", model)
+                raise PayloadTooLargeError(
+                    "This conversation is too long for the current model limit. "
+                    "Start a new chat or shorten your message."
+                ) from exc
+            logger.exception("groq_stream_api_error model=%s", model)
+            raise ProviderError() from exc
         except groq.APIError as exc:
             logger.exception("groq_stream_api_error model=%s", model)
             raise ProviderError() from exc
