@@ -14,7 +14,8 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
+# Anchored: the unanchored template rule hid frontend/src/lib/ from git.
+backend/lib/
 lib64/
 parts/
 sdist/
@@ -216,3 +217,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local test database
+_pytest.db
+_mig_test.db

@@ -1,44 +1,92 @@
-function LoginPage() {
+import { useState, type FormEvent } from "react";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+
+import Alert from "../../components/ui/Alert";
+import Button from "../../components/ui/Button";
+import FormField from "../../components/ui/FormField";
+import { useAuth } from "../../context/AuthContext";
+import AuthLayout from "../../layouts/AuthLayout";
+import { normalizeError } from "../../api/errors";
+
+export default function LoginPage() {
+  const { login, status } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  const redirectTo = (location.state as { from?: string } | null)?.from ?? "/dashboard";
+
+  // An already-authenticated user should not see the login form.
+  if (status === "authenticated") {
+    return <Navigate to={redirectTo} replace />;
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(null);
+    setSubmitting(true);
+    try {
+      await login(email.trim(), password);
+      navigate(redirectTo, { replace: true });
+    } catch (caught) {
+      setError(normalizeError(caught).message);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-950 px-6">
-      <div className="w-full max-w-md rounded-2xl bg-slate-900 p-8 shadow-xl">
-        <h1 className="mb-6 text-center text-3xl font-bold text-white">
-          Welcome Back
-        </h1>
+    <AuthLayout
+      title="Welcome back"
+      subtitle="Sign in to your CodePilot AI workspace."
+      footer={
+        <>
+          Don&apos;t have an account?{" "}
+          <Link to="/register" className="font-semibold text-cyan-400 hover:text-cyan-300">
+            Create one
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+        {error && <Alert variant="error">{error}</Alert>}
 
-        <form className="space-y-5">
-          <div>
-            <label className="mb-2 block text-gray-300">Email</label>
-            <input
-              type="email"
-              placeholder="Enter your email"
-              className="w-full rounded-lg border border-slate-700 bg-slate-800 p-3 text-white outline-none focus:border-cyan-500"
-            />
-          </div>
+        <FormField
+          label="Email"
+          type="email"
+          name="email"
+          autoComplete="email"
+          required
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          placeholder="you@example.com"
+        />
 
-          <div>
-            <label className="mb-2 block text-gray-300">Password</label>
-            <input
-              type="password"
-              placeholder="Enter your password"
-              className="w-full rounded-lg border border-slate-700 bg-slate-800 p-3 text-white outline-none focus:border-cyan-500"
-            />
-          </div>
+        <FormField
+          label="Password"
+          type="password"
+          name="password"
+          autoComplete="current-password"
+          required
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          placeholder="Your password"
+        />
 
-          <button
-            type="submit"
-            className="w-full rounded-lg bg-cyan-500 py-3 font-semibold text-white hover:bg-cyan-600"
-          >
-            Login
-          </button>
-        </form>
+        <div className="text-right">
+          <Link to="/forgot-password" className="text-sm text-cyan-400 hover:text-cyan-300">
+            Forgot your password?
+          </Link>
+        </div>
 
-        <p className="mt-6 text-center text-gray-400">
-          Don't have an account? Register
-        </p>
-      </div>
-    </div>
+        <Button type="submit" loading={submitting} className="w-full">
+          {submitting ? "Signing in…" : "Sign in"}
+        </Button>
+      </form>
+    </AuthLayout>
   );
 }
-
-export default LoginPage;

@@ -7,7 +7,7 @@ function TechStack() {
     "PostgreSQL",
     "Docker",
     "GitHub Actions",
-    "OpenAI API",
+    "Groq API",
   ];
 
   return (
