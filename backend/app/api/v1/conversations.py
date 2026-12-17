@@ -235,18 +235,14 @@ async def stream_message(
         # again would show the question twice and waste the token budget.
         rows = await service.messages(conversation)
         already_stored = (
-            bool(rows)
-            and rows[-1].role == MessageRole.USER
-            and rows[-1].content == payload.content
+            bool(rows) and rows[-1].role == MessageRole.USER and rows[-1].content == payload.content
         )
         if not already_stored:
             await service.append_message(
                 conversation, role=MessageRole.USER, content=payload.content
             )
     else:
-        await service.append_message(
-            conversation, role=MessageRole.USER, content=payload.content
-        )
+        await service.append_message(conversation, role=MessageRole.USER, content=payload.content)
 
     prepared = await prepare_turn(
         db,

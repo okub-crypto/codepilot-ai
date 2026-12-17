@@ -180,7 +180,9 @@ def test_regenerate_does_not_duplicate_the_prompt(client, auth, fake_provider):
     payload = {"content": "say hi", "task": "chat"}
     headers = auth_header(auth["access"])
 
-    client.post(f"/api/v1/conversations/{conversation_id}/messages/stream", json=payload, headers=headers)
+    client.post(
+        f"/api/v1/conversations/{conversation_id}/messages/stream", json=payload, headers=headers
+    )
     client.post(
         f"/api/v1/conversations/{conversation_id}/messages/stream",
         json={**payload, "regenerate": True},
